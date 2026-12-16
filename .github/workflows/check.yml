@@ -1,0 +1,82 @@
+name: Check
+on:
+  push:
+  pull_request:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  check:
+    env:
+      VP_GIT_HOOKS: "0"
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        node: [24, 26]
+        include:
+          - os: windows-latest
+            node: 24
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        id: node
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Cache Vite+ tasks
+        if: ${{ !inputs.version }}
+        uses: actions/cache@v6
+        with:
+          path: node_modules/.vite/task-cache
+          key:
+            vp-${{ runner.os }}-${{ runner.arch }}-${{ steps.node.outputs.node-version }}-${{
+            github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            vp-${{ runner.os }}-${{ runner.arch }}-${{ steps.node.outputs.node-version }}-
+      - run: pnpm exec vp run --cache schema --check
+      - run: pnpm exec vp run --cache check --continue-on-error
+      - run: pnpm exec tsc --noEmit
+      - run: pnpm exec vp run --cache test
+      - run: pnpm dev check
+      - run: pnpm exec vp run --cache build
+      # The build above already ran or restored dist. Skip the prepack rebuild.
+      - run: pnpm pack --config.ignore-scripts=true --out changepress.tgz
+      - run: node dist/cli.js version --dry-run --offline
+      - name: Preview the release
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 24
+        shell: bash
+        run: node dist/cli.js ci >> "$GITHUB_STEP_SUMMARY"
+      - run: git diff --exit-code
+      - name: Verify the installed CLI and public APIs
+        if: matrix.node == 24
+        run: pnpm test:package pnpm changepress.tgz
+      - name: Verify the npm workspace
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 24
+        run: pnpm test:package npm changepress.tgz
+      - name: Verify the release version and changelog
+        if: inputs.version && matrix.os == 'ubuntu-latest' && matrix.node == 24
+        shell: bash
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tar -xOf changepress.tgz package/package.json | jq -e '.name == "changepress" and .version == env.VERSION'
+          grep -Fx "## $VERSION" CHANGELOG.md
+          node dist/cli.js version --dry-run --offline --json | jq -e '. == []'
+      - uses: actions/upload-artifact@v7
+        if: inputs.version && matrix.os == 'ubuntu-latest' && matrix.node == 24
+        with:
+          name: changepress
+          path: changepress.tgz
+          if-no-files-found: error

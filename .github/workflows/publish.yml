@@ -1,0 +1,37 @@
+name: Publish
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Stable version from the merged release (without v)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency: publish
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/check.yml
+    with:
+      version: ${{ inputs.version }}
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: changepress
+      - run: npm publish ./changepress.tgz --access public
