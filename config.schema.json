@@ -1,0 +1,442 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Changepress configuration",
+  "type": "object",
+  "properties": {
+    "preset": {
+      "type": "string",
+      "enum": ["packages", "github", "docs"]
+    },
+    "$schema": {
+      "type": "string",
+      "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+    },
+    "history": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+            },
+            "attribution": {
+              "type": "boolean",
+              "enum": [false]
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "categories": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "string",
+          "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+        }
+      ],
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+      }
+    },
+    "groups": {
+      "type": "object",
+      "patternProperties": {
+        "^[^\\r\\n]*\\S[^\\r\\n]*$": {
+          "type": "object",
+          "properties": {
+            "release": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "strategy": {
+                      "type": "string",
+                      "enum": ["date"]
+                    }
+                  },
+                  "required": ["strategy"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "strategy": {
+                      "type": "string",
+                      "enum": ["package"]
+                    },
+                    "package": {
+                      "type": "string",
+                      "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+                    }
+                  },
+                  "required": ["strategy", "package"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "strategy": {
+                      "type": "string",
+                      "enum": ["custom"]
+                    },
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+                    }
+                  },
+                  "required": ["strategy", "id"],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "title": {
+              "type": "string",
+              "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+            },
+            "packages": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "string",
+                  "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+                }
+              ],
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+              }
+            }
+          },
+          "required": ["packages"],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "attribution": {
+      "anyOf": [
+        {
+          "type": "boolean",
+          "enum": [false]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "enum": ["auto", "github", "git", "manual"]
+            },
+            "repository": {
+              "type": "string",
+              "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+            },
+            "maintainers": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+              }
+            },
+            "includeMaintainers": {
+              "type": "boolean"
+            },
+            "excludeBots": {
+              "type": "boolean"
+            },
+            "coauthors": {
+              "type": "boolean"
+            },
+            "cache": {
+              "type": "boolean"
+            },
+            "firstTimeContributors": {
+              "type": "boolean"
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "exclude": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "outputs": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["changelog", "markdown", "mdx", "github", "json"]
+            },
+            "path": {
+              "type": "string",
+              "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+            },
+            "scope": {
+              "type": "string",
+              "enum": ["package", "workspace", "group"]
+            },
+            "group": {
+              "type": "string",
+              "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+            },
+            "packages": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "string",
+                  "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+                }
+              ],
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+              }
+            },
+            "categories": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "string",
+                  "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+                }
+              ],
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+              }
+            },
+            "groupBy": {
+              "type": "string",
+              "enum": ["product"]
+            },
+            "compare": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+                }
+              ]
+            },
+            "template": {
+              "type": "string"
+            },
+            "frontmatter": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "object",
+                  "patternProperties": {
+                    "^[^\\r\\n]*\\S[^\\r\\n]*$": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "detail": {
+              "type": "string",
+              "enum": ["compact", "standard", "full"]
+            },
+            "attribution": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": ["collective"]
+                },
+                {
+                  "type": "string",
+                  "enum": ["inline"]
+                },
+                {
+                  "type": "string",
+                  "enum": ["github"]
+                },
+                {
+                  "type": "string",
+                  "enum": ["minimal"]
+                },
+                {
+                  "type": "boolean",
+                  "enum": [false]
+                }
+              ]
+            },
+            "firstTimeContributors": {
+              "type": "boolean"
+            }
+          },
+          "required": ["type"],
+          "additionalProperties": false
+        }
+      ],
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["changelog", "markdown", "mdx", "github", "json"]
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+          },
+          "scope": {
+            "type": "string",
+            "enum": ["package", "workspace", "group"]
+          },
+          "group": {
+            "type": "string",
+            "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+          },
+          "packages": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "string",
+                "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+              }
+            ],
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+            }
+          },
+          "categories": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "string",
+                "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+              }
+            ],
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+            }
+          },
+          "groupBy": {
+            "type": "string",
+            "enum": ["product"]
+          },
+          "compare": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "string",
+                "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+              }
+            ]
+          },
+          "template": {
+            "type": "string"
+          },
+          "frontmatter": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "object",
+                "patternProperties": {
+                  "^[^\\r\\n]*\\S[^\\r\\n]*$": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          },
+          "detail": {
+            "type": "string",
+            "enum": ["compact", "standard", "full"]
+          },
+          "attribution": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["collective"]
+              },
+              {
+                "type": "string",
+                "enum": ["inline"]
+              },
+              {
+                "type": "string",
+                "enum": ["github"]
+              },
+              {
+                "type": "string",
+                "enum": ["minimal"]
+              },
+              {
+                "type": "boolean",
+                "enum": [false]
+              }
+            ]
+          },
+          "firstTimeContributors": {
+            "type": "boolean"
+          }
+        },
+        "required": ["type"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false,
+  "not": {
+    "required": ["preset", "outputs"]
+  }
+}

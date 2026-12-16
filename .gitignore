@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+*.tgz
+*.log
+.env
+.env.*
+/.changepress-release/
+/skills-lock.json
+/.agents/agents.lock
+/.agents/skills/
+/.claude/skills/

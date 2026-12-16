@@ -1,0 +1,95 @@
+{
+  "name": "changepress",
+  "version": "0.0.0",
+  "description": "Turn Markdown changesets into release notes for packages, products, and workspaces.",
+  "keywords": [
+    "changelog",
+    "changesets",
+    "cli",
+    "monorepo",
+    "release-notes"
+  ],
+  "homepage": "https://github.com/gerardsoftware/changepress#readme",
+  "bugs": "https://github.com/gerardsoftware/changepress/issues",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gerardsoftware/changepress.git"
+  },
+  "bin": {
+    "changepress": "dist/cli.js"
+  },
+  "files": [
+    "assets/icon.svg",
+    "dist",
+    "skills",
+    "docs",
+    "config.schema.json"
+  ],
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./effect": {
+      "types": "./dist/effect.d.ts",
+      "default": "./dist/effect.js"
+    },
+    "./config.schema.json": "./config.schema.json"
+  },
+  "scripts": {
+    "dev": "tsx src/cli.ts",
+    "build": "vp pack",
+    "test": "vp test run",
+    "test:package": "node scripts/test-package.ts",
+    "check": "vp check",
+    "schema": "tsx scripts/schema.ts",
+    "version-packages": "tsx src/cli.ts version && pnpm install --lockfile-only --ignore-scripts --no-frozen-lockfile",
+    "prepare": "vp config --no-agent",
+    "prepack": "pnpm build"
+  },
+  "dependencies": {
+    "@changesets/apply-release-plan": "^8.2.0",
+    "@changesets/assemble-release-plan": "^7.1.0",
+    "@changesets/config": "^4.1.0",
+    "@changesets/parse": "^1.1.0",
+    "@changesets/should-skip-package": "^1.0.1",
+    "@changesets/types": "^7.1.0",
+    "@manypkg/get-packages": "^3.1.0",
+    "effect": "^4.2.1",
+    "picomatch": "^4.0.3"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^3.1.0",
+    "@changesets/pre": "^3.0.1",
+    "@cloudflare/oxlint-config": "^0.3.0",
+    "@crustjs/core": "^0.5.6",
+    "@crustjs/extensions": "^0.5.6",
+    "@types/mdast": "^4.0.4",
+    "@types/node": "^24.0.0",
+    "@types/picomatch": "^4.0.0",
+    "c12": "^4.0.0-rc.2",
+    "mdast-util-from-markdown": "^2.1.0",
+    "mdast-util-gfm": "^3.1.0",
+    "mdast-util-to-markdown": "^2.2.6",
+    "micromark-extension-gfm": "^3.0.0",
+    "tsx": "4.23.15",
+    "typescript": "^7.0.2",
+    "vite-plus": "1.10.0",
+    "vitest": "^5.0.0"
+  },
+  "peerDependencies": {
+    "jiti": "^2.0.0"
+  },
+  "peerDependenciesMeta": {
+    "jiti": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": "^24 || >=26"
+  },
+  "packageManager": "pnpm@12.16.1"
+}
