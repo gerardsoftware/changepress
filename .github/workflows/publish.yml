@@ -1,36 +1,104 @@
 name: Publish
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       version:
-        description: Expected stable version (without v)
+        description: Rehearse this version without publishing (omit the leading v)
         required: true
         type: string
-      dry_run:
-        description: Rehearse versioning and test the package without publishing
-        type: boolean
-        default: true
 
 permissions:
   contents: read
 
-concurrency: publish
+concurrency: publish-${{ github.event_name }}
 
 jobs:
-  verify:
+  changesets:
     if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      mode: ${{ steps.select.outputs.mode }}
+      plan: ${{ steps.select.outputs.publish-plan-artifact-id }}
+      version: ${{ steps.merge.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - uses: changesets/action/select-mode@v2
+        id: select
+        if: github.event_name == 'push'
+      - name: Require a merged release PR before publishing
+        id: merge
+        if: steps.select.outputs.mode == 'publish'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" | jq -e '
+            any(.[]; .merged_at != null and .merge_commit_sha == env.GITHUB_SHA
+              and .base.ref == "main" and .head.repo.full_name == env.GITHUB_REPOSITORY
+              and .head.ref == "changeset-release/main" and .user.login == "gerardlabs[bot]")'
+          echo "version=$(jq -r .version package.json)" >> "$GITHUB_OUTPUT"
+
+  version:
+    needs: changesets
+    if: needs.changesets.outputs.mode == 'version'
+    runs-on: ubuntu-latest
+    env:
+      VP_GIT_HOOKS: "0"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - name: Mint release app token
+        id: release-app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - uses: changesets/action/version@v2
+        with:
+          github-token: ${{ steps.release-app.outputs.token }}
+          script: pnpm version-packages
+          pr-title: "chore: release changepress"
+          commit-message: "chore: release changepress"
+
+  verify:
+    needs: changesets
+    if: github.event_name == 'workflow_dispatch' || needs.changesets.outputs.version != ''
     uses: ./.github/workflows/check.yml
     with:
       release: true
 
   pack:
-    if: github.ref == 'refs/heads/main'
+    needs: changesets
+    if: github.event_name == 'workflow_dispatch' || needs.changesets.outputs.version != ''
     runs-on: ubuntu-latest
     outputs:
       artifact: ${{ steps.pack.outputs.pack-dir-artifact-id }}
     env:
       VP_GIT_HOOKS: "0"
-      VERSION: ${{ inputs.version }}
+      VERSION: ${{ inputs.version || needs.changesets.outputs.version }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -43,14 +111,14 @@ jobs:
           package-manager-cache: false
       - run: pnpm install --frozen-lockfile
       - name: Rehearse the release in this checkout
-        if: inputs.dry_run
+        if: github.event_name == 'workflow_dispatch'
         run: pnpm version-packages
       - name: Verify the release version and changelog
         shell: bash
         run: |
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           jq -e '.version == env.VERSION' package.json || {
-            echo "::error::Run pnpm version-packages and commit the expected version before publishing."
+            echo "::error::The manifest does not match the expected release version."
             exit 1
           }
           grep -Fx "## $VERSION" CHANGELOG.md
@@ -61,6 +129,8 @@ jobs:
           pnpm dev version --dry-run --offline --json | jq -e '. == []'
       - uses: changesets/action/pack@v2
         id: pack
+        with:
+          publish-plan-artifact-id: ${{ needs.changesets.outputs.plan }}
       - uses: actions/download-artifact@v8
         with:
           artifact-ids: ${{ steps.pack.outputs.pack-dir-artifact-id }}
@@ -75,12 +145,14 @@ jobs:
           pnpm test:package npm "$package"
 
   publish:
-    needs: [verify, pack]
-    if: ${{ !inputs.dry_run && needs.pack.outputs.artifact != '' }}
+    needs: [changesets, verify, pack]
+    if:
+      github.event_name == 'push' && needs.changesets.outputs.version != '' &&
+      needs.pack.outputs.artifact != ''
     runs-on: ubuntu-latest
     environment: npm
     permissions:
-      contents: write
+      contents: read
       id-token: write
     steps:
       - uses: actions/checkout@v7
@@ -93,14 +165,22 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Mint release app token
+        id: release-app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
       - uses: changesets/action/publish@v2
         id: publish
         with:
+          github-token: ${{ steps.release-app.outputs.token }}
           pack-dir-artifact-id: ${{ needs.pack.outputs.artifact }}
       - name: Verify publication
         env:
           PUBLISHED: ${{ steps.publish.outputs.published }}
-          VERSION: ${{ inputs.version }}
+          VERSION: ${{ needs.changesets.outputs.version }}
           GH_TOKEN: ${{ github.token }}
         run: |
           test "$PUBLISHED" = true
