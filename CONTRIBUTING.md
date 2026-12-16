@@ -45,12 +45,17 @@ CLI, public APIs, TypeScript declarations and release workflow.
 
 ## Publishing Changepress
 
-1. On a release branch, run `pnpm version-packages`.
-2. Review the version, changelog and removed changesets. Open a pull request and merge it after
-   checks pass.
-3. Run [Publish](https://github.com/gerardsoftware/changepress/actions/workflows/publish.yml) on
-   `main`. Enter the merged version without a leading `v`.
+1. Run `pnpm dev plan` to find the next version.
+2. Run [Publish](https://github.com/gerardsoftware/changepress/actions/workflows/publish.yml) on
+   `main`. Enter the version without a leading `v`. Leave the rehearsal option checked.
+3. After the rehearsal passes, run `pnpm version-packages` on an up-to-date `main`. Review the
+   version, changelog, lockfile and removed changesets. Commit and push the release changes.
+4. Run Publish on that commit with the same version. Clear the rehearsal option to publish.
 
-Publish reruns the checks and sends the tested package to npm. It uses
-[npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) with the `publish.yml` workflow
-and the `npm` environment.
+The rehearsal runs versioning in a temporary checkout. Changepress writes the changelog using the
+Changesets release plan. Both runs install the package built by Changesets and test the CLI and
+public APIs.
+
+The live run uses [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) through
+`publish.yml` and the `npm` environment. Changesets publishes the tested package, tags the release
+commit and creates a GitHub release from the changelog.

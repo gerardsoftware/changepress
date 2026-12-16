@@ -3,9 +3,13 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Stable version from the merged release (without v)
+        description: Expected stable version (without v)
         required: true
         type: string
+      dry_run:
+        description: Rehearse versioning and test the package without publishing
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -17,21 +21,88 @@ jobs:
     if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/check.yml
     with:
-      version: ${{ inputs.version }}
+      release: true
 
-  publish:
-    needs: verify
+  pack:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    environment: npm
-    permissions:
-      contents: read
-      id-token: write
+    outputs:
+      artifact: ${{ steps.pack.outputs.pack-dir-artifact-id }}
+    env:
+      VP_GIT_HOOKS: "0"
+      VERSION: ${{ inputs.version }}
     steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - name: Rehearse the release in this checkout
+        if: inputs.dry_run
+        run: pnpm version-packages
+      - name: Verify the release version and changelog
+        shell: bash
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          jq -e '.version == env.VERSION' package.json || {
+            echo "::error::Run pnpm version-packages and commit the expected version before publishing."
+            exit 1
+          }
+          grep -Fx "## $VERSION" CHANGELOG.md
+          if git show-ref --verify --quiet "refs/tags/v$VERSION"; then
+            echo "::error::v$VERSION is already tagged"
+            exit 1
+          fi
+          pnpm dev version --dry-run --offline --json | jq -e '. == []'
+      - uses: changesets/action/pack@v2
+        id: pack
       - uses: actions/download-artifact@v8
         with:
-          name: changepress
-      - run: npm publish ./changepress.tgz --access public
+          artifact-ids: ${{ steps.pack.outputs.pack-dir-artifact-id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/release
+      - name: Test the package selected by Changesets
+        shell: bash
+        run: |
+          package="$RUNNER_TEMP/release/packages/changepress-$VERSION.tgz"
+          tar -xOf "$package" package/package.json | jq -e '.name == "changepress" and .version == env.VERSION'
+          pnpm test:package pnpm "$package"
+          pnpm test:package npm "$package"
+
+  publish:
+    needs: [verify, pack]
+    if: ${{ !inputs.dry_run && needs.pack.outputs.artifact != '' }}
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - uses: changesets/action/publish@v2
+        id: publish
+        with:
+          pack-dir-artifact-id: ${{ needs.pack.outputs.artifact }}
+      - name: Verify publication
+        env:
+          PUBLISHED: ${{ steps.publish.outputs.published }}
+          VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$PUBLISHED" = true
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$VERSION" --jq .object.sha)" = "$GITHUB_SHA"
+          gh release view "v$VERSION"

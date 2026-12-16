@@ -4,8 +4,8 @@ on:
   pull_request:
   workflow_call:
     inputs:
-      version:
-        type: string
+      release:
+        type: boolean
         required: true
 permissions:
   contents: read
@@ -35,7 +35,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Cache Vite+ tasks
-        if: ${{ !inputs.version }}
+        if: ${{ !inputs.release }}
         uses: actions/cache@v6
         with:
           path: node_modules/.vite/task-cache
@@ -50,33 +50,19 @@ jobs:
       - run: pnpm exec vp run --cache test
       - run: pnpm dev check
       - run: pnpm exec vp run --cache build
-      # The build above already ran or restored dist. Skip the prepack rebuild.
-      - run: pnpm pack --config.ignore-scripts=true --out changepress.tgz
       - run: node dist/cli.js version --dry-run --offline
       - name: Preview the release
         if: matrix.os == 'ubuntu-latest' && matrix.node == 24
         shell: bash
         run: node dist/cli.js ci >> "$GITHUB_STEP_SUMMARY"
       - run: git diff --exit-code
+      # Release runs test the Changesets package separately on Linux.
       - name: Verify the installed CLI and public APIs
-        if: matrix.node == 24
-        run: pnpm test:package pnpm changepress.tgz
-      - name: Verify the npm workspace
-        if: matrix.os == 'ubuntu-latest' && matrix.node == 24
-        run: pnpm test:package npm changepress.tgz
-      - name: Verify the release version and changelog
-        if: inputs.version && matrix.os == 'ubuntu-latest' && matrix.node == 24
+        if: matrix.node == 24 && (!inputs.release || runner.os == 'Windows')
         shell: bash
-        env:
-          VERSION: ${{ inputs.version }}
         run: |
-          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          tar -xOf changepress.tgz package/package.json | jq -e '.name == "changepress" and .version == env.VERSION'
-          grep -Fx "## $VERSION" CHANGELOG.md
-          node dist/cli.js version --dry-run --offline --json | jq -e '. == []'
-      - uses: actions/upload-artifact@v7
-        if: inputs.version && matrix.os == 'ubuntu-latest' && matrix.node == 24
-        with:
-          name: changepress
-          path: changepress.tgz
-          if-no-files-found: error
+          pnpm pack --config.ignore-scripts=true --out changepress.tgz
+          pnpm test:package pnpm changepress.tgz
+      - name: Verify the npm workspace
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 24 && !inputs.release
+        run: pnpm test:package npm changepress.tgz
