@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024">
+  <defs>
+    <linearGradient id="a" x1="0" x2="0" y1="160.853" y2="785.114" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset=".25" stop-color="#fff" stop-opacity=".957"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity=".844"/>
+      <stop offset=".75" stop-color="#fff" stop-opacity=".684"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".5"/>
+    </linearGradient>
+    <linearGradient id="g" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#fff" stop-opacity=".42"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".24"/>
+    </linearGradient>
+    <filter id="d" width="1024" height="1024" x="0" y="0" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="19.2"/>
+      <feOffset dy="32"/>
+      <feComposite in2="SourceAlpha" operator="out" result="drop"/>
+      <feFlood flood-color="#000" flood-opacity=".188"/>
+      <feComposite in2="drop" operator="in" result="shadow"/>
+      <feOffset dx="4" in="SourceAlpha" result="shift"/>
+      <feComposite in="shift" in2="SourceAlpha" k2="1" k3="-1" operator="arithmetic" result="edge"/>
+      <feFlood flood-color="#000" flood-opacity=".12"/>
+      <feComposite in2="edge" operator="in" result="left"/>
+      <feOffset dx="-4" in="SourceAlpha" result="shift"/>
+      <feComposite in="shift" in2="SourceAlpha" k2="1" k3="-1" operator="arithmetic" result="edge"/>
+      <feFlood flood-color="#000" flood-opacity=".12"/>
+      <feComposite in2="edge" operator="in" result="right"/>
+      <feOffset dy="6" in="SourceAlpha" result="shift"/>
+      <feComposite in="SourceAlpha" in2="shift" k2="1" k3="-1" operator="arithmetic" result="edge"/>
+      <feFlood flood-color="#fff" flood-opacity=".7"/>
+      <feComposite in2="edge" operator="in" result="key"/>
+      <feOffset dy="-6" in="SourceAlpha" result="shift"/>
+      <feComposite in="SourceAlpha" in2="shift" k2="1" k3="-1" operator="arithmetic" result="edge"/>
+      <feFlood flood-color="#fff" flood-opacity=".45"/>
+      <feComposite in2="edge" operator="in" result="fill"/>
+      <feMerge>
+        <feMergeNode in="right"/>
+        <feMergeNode in="left"/>
+        <feMergeNode in="shadow"/>
+        <feMergeNode in="SourceGraphic"/>
+        <feMergeNode in="key"/>
+        <feMergeNode in="fill"/>
+      </feMerge>
+    </filter>
+    <filter id="h" width="1024" height="1024" x="0" y="0" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+    <clipPath id="b">
+      <path id="f" d="M406.99 0h210.02c131.22 0 196.83 0 248.146 22.622a266.24 266.24 0 0 1 136.222 136.222C1024 210.159 1024 275.77 1024 406.99v210.02c0 131.22 0 196.83-22.622 248.146a266.24 266.24 0 0 1-136.222 136.222C813.841 1024 748.23 1024 617.01 1024H406.99c-131.22 0-196.83 0-248.146-22.622A266.24 266.24 0 0 1 22.622 865.156C0 813.841 0 748.23 0 617.01V406.99c0-131.22 0-196.83 22.622-248.146A266.24 266.24 0 0 1 158.844 22.622C210.159 0 275.77 0 406.99 0"/>
+    </clipPath>
+    <mask id="e" width="1024" height="1024" x="0" y="0" maskUnits="userSpaceOnUse">
+      <path fill="url(#a)" d="M0 0h1024v1024H0z"/>
+    </mask>
+  </defs>
+  <g clip-path="url(#b)">
+    <svg width="1024" height="1024" viewBox="0 0 1024 1024">
+      <defs>
+        <linearGradient id="c" x1="512" x2="512" y1="0" y2="1024" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#1f9ce2"/>
+          <stop offset="1" stop-color="#006dcc"/>
+        </linearGradient>
+      </defs>
+      <path fill="url(#c)" d="M0 0h1024v1024H0z"/>
+    </svg>
+    <g filter="url(#d)">
+      <g mask="url(#e)">
+        <svg width="1024" height="1024" transform="translate(199.885 160.868)scale(.6096)" viewBox="0 0 24 24">
+          <path fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 5c-3.5 0-6.5 3.9-8 6.3C10.5 8.9 7.5 5 4 5a2 2 0 0 0-2 2c0 2.3.6 4.4 1.5 5.6C4 13.5 4.9 14 6 14h2c-.9.4-2.1.9-2.6 1.5-1.6 1.6-.9 3.4.7 4.9 1.6 1.6 3.4 2.3 4.9.7.3-.3 1-1.1 1-1.1s.6.8 1 1.1c1.6 1.6 3.4.9 4.9-.7 1.6-1.6 2.3-3.4.7-4.9-.5-.5-1.7-1.1-2.6-1.5h2c1.1 0 2-.5 2.5-1.4.9-1.2 1.5-3.3 1.5-5.6a2 2 0 0 0-2-2"/>
+        </svg>
+      </g>
+    </g>
+    <use xlink:href="#f" fill="none" stroke="url(#g)" stroke-width="18" filter="url(#h)"/>
+  </g>
+</svg>
