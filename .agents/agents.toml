@@ -1,0 +1,7 @@
+agents = ["claude-code", "antigravity", "codex"]
+
+[skills]
+git-conventions = { source = "gerardbalaoro/skills", path = "skills/engineering/git-conventions" }
+testing = { source = "gerardbalaoro/skills", path = "skills/engineering/testing" }
+typescript-standards = { source = "gerardbalaoro/skills", path = "skills/engineering/typescript-standards" }
+writing-documentation = { source = "gerardbalaoro/skills", path = "skills/engineering/writing-documentation" }
