@@ -1,15 +1,23 @@
 # Release Groups and Outputs
 
-Changepress writes a changelog for each releasing package by default. At the workspace root,
-configure either a preset or an explicit list of outputs.
+Changepress writes a changelog for each releasing package by default. Choose a preset or specify an
+explicit list of outputs.
+
+Changepress uses the first configuration file it finds, in this order.
+
+1. `changepress.config.*` at the workspace root
+2. `.config/changepress.*` or `.config/changepress.config.*`
+3. `.changeset/changepress.json`
+
+Output paths remain relative to the workspace root.
 
 ## Presets
 
-For editor suggestions, reference the bundled schema in `changepress.config.json`.
+For editor suggestions, reference the bundled schema in `.changeset/changepress.json`.
 
 ```json
 {
-  "$schema": "./node_modules/changepress/config.schema.json",
+  "$schema": "../node_modules/changepress/config.schema.json",
   "preset": "github"
 }
 ```

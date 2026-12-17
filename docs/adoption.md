@@ -21,10 +21,10 @@ exit status 1. Warnings alone leave it at 0.
 
 ## Bootstrap the configuration
 
-`migrate` creates `changepress.config.json` with package changelogs and an editor schema reference.
-It carries over a valid `repo` from `@changesets/changelog-github` or selects local Git attribution
-for `@changesets/changelog-git`. Review any additional generator behavior and customize your
-outputs. Migration preserves existing configuration files, scripts, changelogs and changesets.
+`migrate` creates `.changeset/changepress.json` with package changelogs and an editor schema
+reference. It carries over a valid `repo` from `@changesets/changelog-github` or selects local Git
+attribution for `@changesets/changelog-git`. Review any additional generator behavior and customize
+your outputs. Migration preserves existing configuration files, scripts, changelogs and changesets.
 
 Omit `--history` to keep JSON release history disabled. If you already have a Changepress
 configuration, set `history: true` there to enable the archive.

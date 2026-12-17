@@ -29,21 +29,34 @@ afterEach(async () => {
 it("migrates only supported settings without overwriting Changesets, guides or existing configuration", async () => {
   const options = { cwd, history: true };
   const draft = await migrate({ ...options, dryRun: true });
-  await expect(read("changepress.config.json")).rejects.toMatchObject({ code: "ENOENT" });
+  await expect(read(".changeset/changepress.json")).rejects.toMatchObject({ code: "ENOENT" });
   expect(await migrate(options)).toEqual(draft);
   expect(await read(".changeset/config.json")).toBe(config);
-  const generated = await read("changepress.config.json");
+  const generated = await read(".changeset/changepress.json");
   expect(generated).not.toContain("do-not-copy");
   expect(JSON.parse(generated)).toMatchObject({
+    $schema: "../node_modules/changepress/config.schema.json",
     history: true,
     attribution: { repository: "acme/demo" },
   });
   expect(await migrate(options)).toEqual([]);
-  await rm(path.join(cwd, "changepress.config.json"));
+  await rm(path.join(cwd, ".changeset/changepress.json"));
   await put("changepress.config.ts", "export default { attribution:false };");
   await expect(migrate(options)).rejects.toThrow("existing Changepress configuration");
-  await expect(read("changepress.config.json")).rejects.toMatchObject({ code: "ENOENT" });
+  await expect(read(".changeset/changepress.json")).rejects.toMatchObject({ code: "ENOENT" });
 });
+
+it.each(["changepress.config.json", ".config/changepress.json"])(
+  "prefers %s over the Changesets directory even when the config is empty",
+  async (file) => {
+    await mkdir(path.join(cwd, ".config"));
+    await put(file, "{}");
+    await put(".changeset/changepress.json", '{"history":true}');
+    await expect(migrate({ cwd, history: true })).rejects.toThrow(
+      "existing Changepress configuration",
+    );
+  },
+);
 
 it("checks config, history and pending notes together without applying changes", async () => {
   await migrate({ cwd, history: true });
