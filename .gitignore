@@ -6,6 +6,7 @@ coverage/
 .env
 .env.*
 /.changepress-release/
+/.icon-studio-cache.json
 /skills-lock.json
 /.agents/agents.lock
 /.agents/skills/

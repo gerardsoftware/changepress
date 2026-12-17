@@ -42,6 +42,7 @@
   "scripts": {
     "dev": "tsx src/cli.ts",
     "build": "vp pack",
+    "build:icon": "icon-studio build assets/icon.json",
     "test": "vp test run",
     "test:package": "node scripts/test-package.ts",
     "check": "vp check",
@@ -71,6 +72,7 @@
     "@types/node": "^24.0.0",
     "@types/picomatch": "^4.0.0",
     "c12": "^4.0.0-rc.2",
+    "icon-studio": "^0.1.0",
     "mdast-util-from-markdown": "^2.1.0",
     "mdast-util-gfm": "^3.1.0",
     "mdast-util-to-markdown": "^2.2.6",

@@ -1,0 +1,95 @@
+{
+  "$version": 1,
+  "output": {
+    "dir": "..",
+    "exports": [
+      {
+        "file": "assets/icon.svg",
+        "size": 512
+      },
+      {
+        "file": "assets/logo.svg",
+        "variant": "logo",
+        "size": 512
+      }
+    ]
+  },
+  "name": "Changepress",
+  "variables": {
+    "Sky": "#1F9CE2",
+    "Sea": "#006DCC"
+  },
+  "background": {
+    "fill": {
+      "type": "gradient",
+      "stops": [
+        {
+          "offset": 0,
+          "color": "$Sky"
+        },
+        {
+          "offset": 1,
+          "color": "$Sea"
+        }
+      ],
+      "angle": 180
+    }
+  },
+  "layers": [
+    {
+      "type": "path",
+      "viewBox": [0, 0, 24, 24],
+      "paint": {
+        "fill": "none",
+        "stroke": "#FFFFFF",
+        "stroke-width": "2",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+      },
+      "d": "M20 5c-3.5 0-6.5 3.9-8 6.3C10.5 8.9 7.5 5 4 5a2 2 0 0 0-2 2c0 2.3.6 4.4 1.5 5.6C4 13.5 4.9 14 6 14h2c-.9.4-2.1.9-2.6 1.5-1.6 1.6-.9 3.4.7 4.9 1.6 1.6 3.4 2.3 4.9.7.3-.3 1-1.1 1-1.1s.6.8 1 1.1c1.6 1.6 3.4.9 4.9-.7 1.6-1.6 2.3-3.4.7-4.9-.5-.5-1.7-1.1-2.6-1.5h2c1.1 0 2-.5 2.5-1.4.9-1.2 1.5-3.3 1.5-5.6a2 2 0 0 0-2-2",
+      "id": "46f961f8-ed31-4a68-971d-91d6631b4f3b",
+      "name": "Logo",
+      "y": -3.8102,
+      "scale": 60.963,
+      "effects": {
+        "glass": true
+      }
+    }
+  ],
+  "variants": {
+    "logo": {
+      "name": "Logo",
+      "background": {
+        "fill": "#00000000"
+      },
+      "layers": {
+        "46f961f8-ed31-4a68-971d-91d6631b4f3b": {
+          "styles": {
+            "0": "$Sky"
+          },
+          "scale": 109.091,
+          "y": -6.8182,
+          "fill": {
+            "type": "gradient",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "$Sky"
+              },
+              {
+                "offset": 1,
+                "color": "$Sea"
+              }
+            ]
+          },
+          "effects": {
+            "glass": false
+          }
+        }
+      }
+    }
+  },
+  "foreground": "46f961f8-ed31-4a68-971d-91d6631b4f3b",
+  "targets": {}
+}
