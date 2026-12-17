@@ -1,6 +1,6 @@
 {
   "name": "changepress",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Turn Markdown changesets into release notes for packages, products, and workspaces.",
   "keywords": [
     "changelog",
