@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-import { Crust, defineCommand, defineFlag } from "@crustjs/core";
-import { help, version } from "@crustjs/extensions";
+import { Crust, defineCommand, defineFlag } from "crustjs";
+import { help, version } from "crustjs/extensions";
 import { Schema } from "effect";
 
 import Metadata from "../package.json" with { type: "json" };
@@ -10,22 +10,22 @@ import { Doctor, ImportHistory, Migrate } from "./adoption";
 import { ci, summary, diagnostics, fileSummary } from "./ci";
 import { Recover } from "./recover";
 
-const Snapshot = defineFlag("snapshot", {
+const Snapshot = defineFlag({
   type: "string",
   description: "Use a Changesets snapshot tag (manifests only when versioning)",
 });
-const Json = defineFlag("json", { type: "boolean", description: "Print structured JSON" });
-const Cwd = defineFlag("cwd", {
+const Json = defineFlag({ type: "boolean", description: "Print structured JSON" });
+const Cwd = defineFlag({
   type: "string",
   description: "Run in the specified project directory",
 });
-const Offline = defineFlag("offline", {
+const Offline = defineFlag({
   type: "boolean",
   description: "Skip GitHub attribution lookups",
 });
 
 const Init = defineCommand("init", { description: "Set up Changesets in this workspace" }, (cmd) =>
-  cmd.flags(Cwd).action(async ({ flags, stdout }) => {
+  cmd.flags({ cwd: Cwd }).action(async ({ flags, stdout }) => {
     const { init } = await import("./init");
     const created = await init(flags.cwd);
     for (const file of created) {
@@ -39,10 +39,10 @@ const Init = defineCommand("init", { description: "Set up Changesets in this wor
 
 const Pre = defineCommand("pre", { description: "Manage Changesets prerelease mode" }, (cmd) =>
   cmd
-    .flags(Cwd, Json, {
-      name: "dry-run",
-      type: "boolean",
-      description: "Preview a state transition without saving it",
+    .flags({
+      cwd: Cwd,
+      json: Json,
+      "dry-run": { type: "boolean", description: "Preview a state transition without saving it" },
     })
     .args(
       { name: "action", type: "string", choices: ["enter", "exit", "status"] },
@@ -68,16 +68,16 @@ const Pre = defineCommand("pre", { description: "Manage Changesets prerelease mo
 
 const Check = defineCommand("check", { description: "Validate pending changesets" }, (cmd) =>
   cmd
-    .flags(Cwd, Json)
+    .flags({ cwd: Cwd, json: Json })
     .args({
       name: "files",
       type: "string",
       variadic: true,
       description: "Validate only these changeset files",
     })
-    .action(async ({ args, flags, stdout, rawArgs }) => {
+    .action(async ({ args, flags, stdout, exitCode }) => {
       const { check } = await import("./index");
-      const files = [...args.files, ...rawArgs];
+      const files = args.files;
       try {
         await check({ cwd: flags.cwd, files: files.length ? files : undefined });
         if (flags.json) {
@@ -88,7 +88,7 @@ const Check = defineCommand("check", { description: "Validate pending changesets
           throw error;
         }
         stdout(JSON.stringify(diagnostics(error), null, 2));
-        process.exitCode = 1;
+        exitCode(1);
       }
     }),
 );
@@ -97,7 +97,7 @@ const CI = defineCommand(
   "ci",
   { description: "Validate a release and print an offline pull request summary" },
   (cmd) =>
-    cmd.flags(Cwd, Json).action(async ({ flags, stdout }) => {
+    cmd.flags({ cwd: Cwd, json: Json }).action(async ({ flags, stdout, exitCode }) => {
       try {
         const report = await ci(flags);
         stdout(
@@ -108,13 +108,13 @@ const CI = defineCommand(
           throw error;
         }
         stdout(JSON.stringify({ diagnostics: diagnostics(error) }, null, 2));
-        process.exitCode = 1;
+        exitCode(1);
       }
     }),
 );
 
 const Plan = defineCommand("plan", { description: "List proposed package versions" }, (cmd) =>
-  cmd.flags(Cwd, Snapshot, Json).action(async ({ flags, stdout }) => {
+  cmd.flags({ cwd: Cwd, snapshot: Snapshot, json: Json }).action(async ({ flags, stdout }) => {
     const { plan } = await import("./index");
     const releases = await plan(flags);
     if (flags.json) {
@@ -135,19 +135,18 @@ const Preview = defineCommand(
   { aliases: ["render"], description: "Print release notes without changing files" },
   (cmd) =>
     cmd
-      .flags(
-        Cwd,
-        Offline,
-        Snapshot,
-        { name: "package", type: "string", description: "Select one package by name" },
-        { name: "group", type: "string", description: "Select a configured release group" },
-        {
-          name: "format",
+      .flags({
+        cwd: Cwd,
+        offline: Offline,
+        snapshot: Snapshot,
+        package: { type: "string", description: "Select one package by name" },
+        group: { type: "string", description: "Select a configured release group" },
+        format: {
           type: "string",
           choices: ["markdown", "mdx", "github", "json"],
           description: "Choose an output format",
         },
-      )
+      })
       .action(async ({ flags, stdout, stderr }) => {
         const { preview } = await import("./index");
         const outputs = await preview(flags);
@@ -174,39 +173,41 @@ const Preview = defineCommand(
       }),
 );
 
-const HistoryFlags = [
-  Cwd,
-  defineFlag("package", { type: "string", description: "Select one package by name" }),
-  defineFlag("group", {
+const HistoryFlags = {
+  cwd: Cwd,
+  package: { type: "string", description: "Select one package by name" },
+  group: {
     type: "string",
     description: "Select a group as recorded at release time",
-  }),
-  defineFlag("author", {
+  },
+  author: {
     type: "string",
     description: "Select changes by contributor login or name",
-  }),
-  defineFlag("channel", {
+  },
+  channel: {
     type: "string",
     description: "Select stable releases or one prerelease tag",
-  }),
-  defineFlag("release", { type: "string", description: "Select one release ID or version" }),
-  defineFlag("since", {
+  },
+  release: { type: "string", description: "Select one release ID or version" },
+  since: {
     type: "string",
     description: "Start at a date, release ID or version (inclusive)",
-  }),
-  defineFlag("json", { type: "boolean", description: "Print structured JSON" }),
-] as const;
+  },
+  json: Json,
+} as const;
 
 const History = defineCommand(
   "history",
   { description: "Render recorded releases, newest first" },
   (cmd) =>
     cmd
-      .flags(...HistoryFlags, {
-        name: "format",
-        type: "string",
-        choices: ["markdown", "github", "json"],
-        description: "Choose an output format",
+      .flags({
+        ...HistoryFlags,
+        format: {
+          type: "string",
+          choices: ["markdown", "github", "json"],
+          description: "Choose an output format",
+        },
       })
       .action(async ({ flags, stdout, stderr }) => {
         const { history, renderMarkdown } = await import("./index");
@@ -241,7 +242,7 @@ const Contributors = defineCommand(
   "contributors",
   { description: "List contributors to recorded releases" },
   (cmd) =>
-    cmd.flags(...HistoryFlags).action(async ({ flags, stdout, stderr }) => {
+    cmd.flags(HistoryFlags).action(async ({ flags, stdout, stderr }) => {
       const { contributors } = await import("./index");
       const records = await contributors(flags);
       if (flags.json) {
@@ -264,15 +265,14 @@ const Version = defineCommand(
   { description: "Apply all version bumps and write release notes" },
   (cmd) =>
     cmd
-      .flags(Cwd, Offline, Snapshot, Json, {
-        name: "dry-run",
-        type: "boolean",
-        description: "List all file changes without writing them",
+      .flags({
+        cwd: Cwd,
+        offline: Offline,
+        snapshot: Snapshot,
+        json: Json,
+        "dry-run": { type: "boolean", description: "List all file changes without writing them" },
       })
-      .action(async ({ flags, rawArgs, stdout }) => {
-        if (rawArgs.length) {
-          throw new Error("Version applies to all packages. Remove trailing arguments.");
-        }
+      .action(async ({ flags, stdout }) => {
         const { version, dryRun } = await import("./index");
         if (flags["dry-run"]) {
           const changes = await dryRun(flags);

@@ -2,9 +2,9 @@ import { lstat } from "node:fs/promises";
 import path from "node:path";
 
 import { readConfig } from "@changesets/config";
-import { defineCommand, defineFlag } from "@crustjs/core";
 import { getPackages } from "@manypkg/get-packages";
 import { SUPPORTED_EXTENSIONS } from "c12";
+import { defineCommand, defineFlag } from "crustjs";
 
 import { apply, readOutput } from "./apply";
 import { repositorySlug, validateAttributions } from "./attribution";
@@ -172,11 +172,11 @@ export async function doctor({ cwd = process.cwd() }: { cwd?: string } = {}): Pr
   return results;
 }
 
-const Cwd = defineFlag("cwd", {
+const Cwd = defineFlag({
   type: "string",
   description: "Run in the specified project directory",
 });
-const DryRun = defineFlag("dry-run", {
+const DryRun = defineFlag({
   type: "boolean",
   description: "Print proposed changes without writing them",
 });
@@ -202,10 +202,13 @@ export const Migrate = defineCommand(
   { description: "Bootstrap Changepress from existing Changesets settings" },
   (cmd) =>
     cmd
-      .flags(Cwd, DryRun, {
-        name: "history",
-        type: "boolean",
-        description: "Enable release history in the new configuration",
+      .flags({
+        cwd: Cwd,
+        "dry-run": DryRun,
+        history: {
+          type: "boolean",
+          description: "Enable release history in the new configuration",
+        },
       })
       .action(async ({ flags, stdout }) => {
         const writes = await migrate({ ...flags, dryRun: flags["dry-run"] });
@@ -218,18 +221,14 @@ export const ImportHistory = defineCommand(
   { description: "Import past releases from Markdown changelogs" },
   (cmd) =>
     cmd
-      .flags(
-        Cwd,
-        DryRun,
-        { name: "package", type: "string", description: "Select one package by name" },
-        { name: "all", type: "boolean", description: "Import every package with a CHANGELOG.md" },
-        { name: "file", type: "string", description: "Choose a workspace-relative Markdown file" },
-        {
-          name: "date",
-          type: "string",
-          description: "Fallback date for undated releases (YYYY-MM-DD)",
-        },
-      )
+      .flags({
+        cwd: Cwd,
+        "dry-run": DryRun,
+        package: { type: "string", description: "Select one package by name" },
+        all: { type: "boolean", description: "Import every package with a CHANGELOG.md" },
+        file: { type: "string", description: "Choose a workspace-relative Markdown file" },
+        date: { type: "string", description: "Fallback date for undated releases (YYYY-MM-DD)" },
+      })
       .action(async ({ flags, stdout }) => {
         const writes = await importHistory({ ...flags, dryRun: flags["dry-run"] });
         report(writes, flags["dry-run"], stdout);
@@ -241,8 +240,8 @@ export const Doctor = defineCommand(
   { description: "Check workspace, configuration, history and pending notes" },
   (cmd) =>
     cmd
-      .flags(Cwd, { name: "json", type: "boolean", description: "Print diagnostics as JSON" })
-      .action(async ({ flags, stdout }) => {
+      .flags({ cwd: Cwd, json: { type: "boolean", description: "Print diagnostics as JSON" } })
+      .action(async ({ flags, stdout, exitCode }) => {
         const results = await doctor(flags);
         if (flags.json) {
           stdout(JSON.stringify(results, null, 2));
@@ -254,7 +253,7 @@ export const Doctor = defineCommand(
           }
         }
         if (results.some((item) => item.severity === "error")) {
-          process.exitCode = 1;
+          exitCode(1);
         }
       }),
 );

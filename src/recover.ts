@@ -1,18 +1,14 @@
-import { defineCommand } from "@crustjs/core";
+import { defineCommand } from "crustjs";
 
 export const Recover = defineCommand(
   "recover",
   { description: "Roll back an interrupted release" },
   (cmd) =>
     cmd
-      .flags(
-        { name: "cwd", type: "string", description: "Run in the specified project directory" },
-        {
-          name: "dry-run",
-          type: "boolean",
-          description: "List files to restore without writing them",
-        },
-      )
+      .flags({
+        cwd: { type: "string", description: "Run in the specified project directory" },
+        "dry-run": { type: "boolean", description: "List files to restore without writing them" },
+      })
       .action(async ({ flags, stdout }) => {
         const { recover } = await import("./apply");
         const dryRun = flags["dry-run"];

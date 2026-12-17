@@ -8,8 +8,8 @@ import { promisify } from "node:util";
 import { readConfig } from "@changesets/config";
 import { shouldSkipPackage } from "@changesets/should-skip-package";
 import type { Config, Package } from "@changesets/types";
-import { defineCommand } from "@crustjs/core";
 import { getPackages } from "@manypkg/get-packages";
+import { defineCommand } from "crustjs";
 
 import { configuration, packageMatcher } from "./config";
 import { categoryLabel, parseNotes } from "./notes";
@@ -254,36 +254,30 @@ export function add(options: AddOptions): Promise<string> {
 
 export const Add = defineCommand("add", { description: "Write a Markdown changeset" }, (cmd) =>
   cmd
-    .flags(
-      { name: "cwd", type: "string", description: "Run in the specified project directory" },
-      {
-        name: "package",
+    .flags({
+      cwd: { type: "string", description: "Run in the specified project directory" },
+      package: {
         type: "string",
         multiple: true,
         description: "Select a package by name or name:bump (repeatable)",
       },
-      {
-        name: "bump",
+      bump: {
         type: "string",
         choices: Bumps,
         description: "Default version bump (patch by default)",
       },
-      {
-        name: "since",
+      since: {
         type: "string",
         description: "Detect changed packages from the merge base with a Git ref",
       },
-      { name: "category", type: "string", description: "Choose a configured category" },
-      { name: "title", type: "string", description: "Heading for the change" },
-      { name: "summary", type: "string", description: "Describe the change in one paragraph" },
-      { name: "details", type: "string", description: "Additional Markdown below the summary" },
-      { name: "template", type: "string", description: "Path to a Markdown body template" },
-      { name: "interactive", type: "boolean", description: "Prompt for missing values" },
-    )
-    .action(async ({ flags, stdout, rawArgs }) => {
-      if (rawArgs.length) {
-        throw new Error("Select packages with --package.");
-      }
+      category: { type: "string", description: "Choose a configured category" },
+      title: { type: "string", description: "Heading for the change" },
+      summary: { type: "string", description: "Describe the change in one paragraph" },
+      details: { type: "string", description: "Additional Markdown below the summary" },
+      template: { type: "string", description: "Path to a Markdown body template" },
+      interactive: { type: "boolean", description: "Prompt for missing values" },
+    })
+    .action(async ({ flags, stdout }) => {
       const { package: packages, interactive, ...options } = flags;
       const prompt =
         interactive ??
