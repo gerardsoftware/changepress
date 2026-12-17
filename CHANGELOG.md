@@ -1,5 +1,16 @@
 # changepress
 
+## 0.2.0
+
+### New Features
+
+- **Keep Changepress settings alongside Changesets** — You can now configure Changepress in `.changeset/changepress.json`. The `migrate` command creates
+  this file by default. Existing workspace root and `.config` files take precedence. ([#2](https://github.com/gerardsoftware/changepress/pull/2))
+
+### Contributors
+
+[@gerardbalaoro](https://github.com/gerardbalaoro)
+
 ## 0.1.0
 
 ### New Features
