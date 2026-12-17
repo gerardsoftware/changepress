@@ -4,6 +4,7 @@ import { loadConfig } from "c12";
 import { Schema } from "effect";
 import picomatch from "picomatch";
 
+import { readOutput } from "./apply";
 import { validateCompare } from "./compare";
 import { validateTemplate } from "./template";
 import type { Release, RendererContext } from "./types";
@@ -147,6 +148,8 @@ export function outputPath(root: string, expanded: string, template = expanded) 
   return relative.split(path.sep).join("/");
 }
 
+export const ChangesetConfigPath = ".changeset/changepress.json";
+
 export async function readConfig(root: string) {
   const loaded = await loadConfig({
     name: "changepress",
@@ -156,7 +159,9 @@ export async function readConfig(root: string) {
     extend: false,
     packageJson: false,
   });
-  const config = Schema.decodeUnknownSync(ConfigSchema)(loaded.config ?? {}, {
+  const fallback = loaded._configFile ? null : await readOutput(root, ChangesetConfigPath);
+  const input: unknown = fallback === null ? (loaded.config ?? {}) : JSON.parse(fallback);
+  const config = Schema.decodeUnknownSync(ConfigSchema)(input, {
     onExcessProperty: "error",
   });
   if (!config.history) {

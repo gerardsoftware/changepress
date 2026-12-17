@@ -8,7 +8,7 @@ import { SUPPORTED_EXTENSIONS } from "c12";
 
 import { apply, readOutput } from "./apply";
 import { repositorySlug, validateAttributions } from "./attribution";
-import { configuration } from "./config";
+import { ChangesetConfigPath, configuration } from "./config";
 import { parseHistory } from "./history";
 import { importHistory } from "./import-history";
 import type { ImportHistoryOptions } from "./import-history";
@@ -42,7 +42,7 @@ async function configured(root: string) {
       }
     }
   }
-  return false;
+  return (await readOutput(root, ChangesetConfigPath)) !== null;
 }
 
 export async function migrate(options: MigrateOptions = {}): Promise<Array<FileChange>> {
@@ -65,7 +65,7 @@ export async function migrate(options: MigrateOptions = {}): Promise<Array<FileC
   const [generator, settings] = parsed.config.changelog || [];
   const repo = typeof settings?.repo === "string" ? repositorySlug(settings.repo) : undefined;
   const config = {
-    $schema: "./node_modules/changepress/config.schema.json",
+    $schema: "../node_modules/changepress/config.schema.json",
     outputs: [{ type: "changelog" }],
     attribution:
       generator === "@changesets/changelog-github" && repo
@@ -77,7 +77,7 @@ export async function migrate(options: MigrateOptions = {}): Promise<Array<FileC
   };
   const writes = [
     {
-      path: "changepress.config.json",
+      path: ChangesetConfigPath,
       before: null,
       after: JSON.stringify(config, null, 2) + "\n",
     },
