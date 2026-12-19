@@ -35,7 +35,7 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - run: pnpm install --frozen-lockfile --ignore-scripts
-      - uses: changesets/action/select-mode@v2
+      - uses: changesets/action/select-mode@v2.2.0
         id: select
         if: github.event_name == 'push'
       - name: Require a merged release PR before publishing
@@ -76,7 +76,7 @@ jobs:
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
           permission-contents: write
           permission-pull-requests: write
-      - uses: changesets/action/version@v2
+      - uses: changesets/action/version@v2.2.0
         with:
           github-token: ${{ steps.release-app.outputs.token }}
           script: pnpm version-packages
@@ -127,7 +127,7 @@ jobs:
             exit 1
           fi
           pnpm dev version --dry-run --offline --json | jq -e '. == []'
-      - uses: changesets/action/pack@v2
+      - uses: changesets/action/pack@v2.2.0
         id: pack
         with:
           publish-plan-artifact-id: ${{ needs.changesets.outputs.plan }}
@@ -172,7 +172,7 @@ jobs:
           client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
           permission-contents: write
-      - uses: changesets/action/publish@v2
+      - uses: changesets/action/publish@v2.2.0
         id: publish
         with:
           github-token: ${{ steps.release-app.outputs.token }}

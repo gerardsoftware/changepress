@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { Crust, defineCommand, defineFlag } from "crustjs";
+import { Crust, defineCommand, defineFlag, execute } from "crustjs";
 import { help, version } from "crustjs/extensions";
 import { Schema } from "effect";
 
@@ -310,7 +310,10 @@ const Version = defineCommand(
       }),
 );
 
-await new Crust(Metadata.name, { description: Metadata.description, version: Metadata.version })
+const App = new Crust(Metadata.name, {
+  description: Metadata.description,
+  version: Metadata.version,
+})
   .extend(version(), help())
   .add(
     Init,
@@ -327,5 +330,6 @@ await new Crust(Metadata.name, { description: Metadata.description, version: Met
     Migrate,
     ImportHistory,
     Recover,
-  )
-  .execute();
+  );
+
+await execute(App);
