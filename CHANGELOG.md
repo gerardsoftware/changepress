@@ -1,5 +1,17 @@
 # changepress
 
+## 0.2.1
+
+### Improvements
+
+- **Identify unexpected command arguments** — When you pass an unexpected argument after `--` to `add` or `version`, Changepress now names the
+  argument and exits with status 2. If your script checks for status 1, check for a nonzero status
+  instead. ([#4](https://github.com/gerardsoftware/changepress/pull/4))
+
+### Contributors
+
+[@gerardbalaoro](https://github.com/gerardbalaoro)
+
 ## 0.2.0
 
 ### New Features
